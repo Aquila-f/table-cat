@@ -1,0 +1,137 @@
+.tab-bar {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-primary);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.tab-list {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  height: 36px;
+  align-items: stretch;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border-primary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  min-width: 120px;
+  max-width: 200px;
+  flex-shrink: 0;
+  position: relative;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-normal);
+  color: var(--text-secondary);
+}
+
+.tab:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+.tab.active {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border-bottom: 2px solid var(--accent-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.tab.dragging {
+  opacity: 0.5;
+  z-index: 1000;
+}
+
+.tab-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tab-dirty-indicator {
+  color: var(--accent-primary);
+  font-weight: bold;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.tab-close {
+  opacity: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px 4px;
+  margin-left: 6px;
+  border-radius: 3px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--text-tertiary);
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+}
+
+.tab:hover .tab-close {
+  opacity: 1;
+}
+
+.tab-close:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+.tab.active .tab-close {
+  opacity: 0.7;
+}
+
+.tab.active:hover .tab-close {
+  opacity: 1;
+}
+
+/* Scrollbar for tab overflow */
+.tab-list::-webkit-scrollbar {
+  height: 4px;
+}
+
+.tab-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tab-list::-webkit-scrollbar-thumb {
+  background: var(--border-primary);
+  border-radius: 2px;
+}
+
+.tab-list::-webkit-scrollbar-thumb:hover {
+  background: var(--text-tertiary);
+}
+
+/* Visual feedback for tab interactions */
+.tab:active {
+  transform: translateY(1px);
+}
+
+/* Responsive behavior */
+@media (max-width: 768px) {
+  .tab {
+    min-width: 100px;
+    max-width: 150px;
+    padding: 0 8px;
+  }
+  
+  .tab-name {
+    font-size: 12px;
+  }
+}
