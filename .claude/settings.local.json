@@ -11,7 +11,8 @@
       "Bash(npm install:*)",
       "Bash(pnpm add:*)",
       "Bash(mkdir:*)",
-      "Bash(timeout 15 pnpm dev)"
+      "Bash(timeout 15 pnpm dev)",
+      "Bash(timeout 10 pnpm dev)"
     ],
     "deny": []
   }

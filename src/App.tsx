@@ -11,6 +11,7 @@ interface Tab {
   filePath: string
   fileName: string
   content: string
+  currentContent: string
   isDirty?: boolean
 }
 
@@ -106,6 +107,7 @@ function App(): JSX.Element {
         filePath: file.path,
         fileName: file.name,
         content,
+        currentContent: content,
         isDirty: false
       }
       
@@ -211,6 +213,52 @@ function App(): JSX.Element {
     }
   }
 
+  const handleContentChange = (filePath: string, content: string): void => {
+    setTabs(prevTabs => 
+      prevTabs.map(tab => {
+        if (tab.filePath === filePath) {
+          return {
+            ...tab,
+            currentContent: content,
+            isDirty: content !== tab.content
+          }
+        }
+        return tab
+      })
+    )
+  }
+
+  const handleSaveFile = async (filePath: string, content: string): Promise<void> => {
+    try {
+      if (!window.app) {
+        throw new Error('App API not available')
+      }
+      
+      await window.app.vault.writeVaultFile(filePath, content)
+      
+      // Update the tab's saved content and clear dirty state
+      setTabs(prevTabs =>
+        prevTabs.map(tab => {
+          if (tab.filePath === filePath) {
+            return {
+              ...tab,
+              content,
+              currentContent: content,
+              isDirty: false
+            }
+          }
+          return tab
+        })
+      )
+      
+      await window.app.log.info('File saved successfully', { filePath })
+    } catch (error) {
+      console.error('Failed to save file:', error)
+      await window.app?.log.error('Failed to save file', error as Error, { filePath })
+      throw error
+    }
+  }
+
   const handleCloseTab = (tabId: string): void => {
     const updatedTabs = tabs.filter(tab => tab.id !== tabId)
     setTabs(updatedTabs)
@@ -290,6 +338,9 @@ function App(): JSX.Element {
                         key={tab.id}
                         fileName={tab.fileName}
                         content={tab.content}
+                        filePath={tab.filePath}
+                        onContentChange={handleContentChange}
+                        onSave={handleSaveFile}
                       />
                     ))
                 ) : (
