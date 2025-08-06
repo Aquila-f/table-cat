@@ -10,7 +10,8 @@
       "Bash(pnpm format:*)",
       "Bash(npm install:*)",
       "Bash(pnpm add:*)",
-      "Bash(mkdir:*)"
+      "Bash(mkdir:*)",
+      "Bash(timeout 15 pnpm dev)"
     ],
     "deny": []
   }

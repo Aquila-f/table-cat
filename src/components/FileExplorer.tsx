@@ -7,6 +7,7 @@ interface FileExplorerProps {
   onFileSelect: (file: VaultFile) => void
   onCreateFile: (fileName: string, isDirectory: boolean) => void
   onDeleteFile: (filePath: string) => void
+  onRenameFile: (oldPath: string, newName: string) => void
   selectedFile: string | null
 }
 
@@ -18,12 +19,13 @@ interface ContextMenuProps {
   onClose: () => void
   onCreateFile: (fileName: string, isDirectory: boolean) => void
   onDeleteFile: (filePath: string) => void
+  onRenameFile: (oldPath: string, newName: string) => void
 }
 
-function ContextMenu({ x, y, targetPath, onClose, onCreateFile, onDeleteFile }: ContextMenuProps): JSX.Element {
+function ContextMenu({ x, y, targetPath, onClose, onCreateFile, onDeleteFile, onRenameFile }: ContextMenuProps): JSX.Element {
   const menuRef = useRef<HTMLDivElement>(null)
   const [newItemName, setNewItemName] = useState('')
-  const [showNewItemInput, setShowNewItemInput] = useState<'file' | 'folder' | null>(null)
+  const [showNewItemInput, setShowNewItemInput] = useState<'file' | 'folder' | 'rename' | null>(null)
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent): void => {
@@ -50,23 +52,38 @@ function ContextMenu({ x, y, targetPath, onClose, onCreateFile, onDeleteFile }: 
     setShowNewItemInput(type)
   }
 
+  const handleRename = (): void => {
+    if (targetPath) {
+      const fileName = targetPath.split('/').pop() || targetPath
+      setNewItemName(fileName)
+      setShowNewItemInput('rename')
+    }
+  }
+
   const handleSubmitNewItem = (): void => {
     if (!newItemName.trim()) {
       return
     }
 
-    let fileName = newItemName.trim()
-    const isFolder = showNewItemInput === 'folder'
+    if (showNewItemInput === 'rename') {
+      if (targetPath) {
+        onRenameFile(targetPath, newItemName.trim())
+      }
+    } else {
+      let fileName = newItemName.trim()
+      const isFolder = showNewItemInput === 'folder'
 
-    // Add .md extension for files if not present
-    if (!isFolder && !fileName.includes('.')) {
-      fileName += '.md'
+      // Add .md extension for files if not present
+      if (!isFolder && !fileName.includes('.')) {
+        fileName += '.md'
+      }
+
+      // Create path relative to target directory
+      const fullPath = targetPath ? `${targetPath}/${fileName}` : fileName
+      
+      onCreateFile(fullPath, isFolder)
     }
-
-    // Create path relative to target directory
-    const fullPath = targetPath ? `${targetPath}/${fileName}` : fileName
     
-    onCreateFile(fullPath, isFolder)
     onClose()
   }
 
@@ -99,12 +116,12 @@ function ContextMenu({ x, y, targetPath, onClose, onCreateFile, onDeleteFile }: 
             value={newItemName}
             onChange={(e) => setNewItemName(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={`Enter ${showNewItemInput} name...`}
+            placeholder={showNewItemInput === 'rename' ? 'Enter new name...' : `Enter ${showNewItemInput} name...`}
             autoFocus
           />
           <div className="context-menu-input-actions">
             <button onClick={handleSubmitNewItem} disabled={!newItemName.trim()}>
-              Create
+              {showNewItemInput === 'rename' ? 'Rename' : 'Create'}
             </button>
             <button onClick={() => {
               setShowNewItemInput(null)
@@ -125,6 +142,9 @@ function ContextMenu({ x, y, targetPath, onClose, onCreateFile, onDeleteFile }: 
           {targetPath && (
             <>
               <div className="context-menu-separator" />
+              <div className="context-menu-item" onClick={handleRename}>
+                Rename
+              </div>
               <div 
                 className="context-menu-item context-menu-item-danger" 
                 onClick={handleDelete}
@@ -145,11 +165,12 @@ interface TreeItemProps {
   onFileSelect: (file: VaultFile) => void
   onDeleteFile: (filePath: string) => void
   onCreateFile: (fileName: string, isDirectory: boolean) => void
+  onRenameFile: (oldPath: string, newName: string) => void
   selectedFile: string | null
   onContextMenu: (e: React.MouseEvent, path: string, isDirectory: boolean) => void
 }
 
-function TreeItem({ item, depth, onFileSelect, onDeleteFile, onCreateFile, selectedFile, onContextMenu }: TreeItemProps): JSX.Element {
+function TreeItem({ item, depth, onFileSelect, onDeleteFile, onCreateFile, onRenameFile, selectedFile, onContextMenu }: TreeItemProps): JSX.Element {
   const [isExpanded, setIsExpanded] = useState(depth === 0)
   const isDirectory = 'children' in item
   const isSelected = selectedFile === item.path
@@ -215,6 +236,7 @@ function TreeItem({ item, depth, onFileSelect, onDeleteFile, onCreateFile, selec
                 onFileSelect={onFileSelect}
                 onDeleteFile={onDeleteFile}
                 onCreateFile={onCreateFile}
+                onRenameFile={onRenameFile}
                 selectedFile={selectedFile}
                 onContextMenu={onContextMenu}
               />
@@ -225,7 +247,7 @@ function TreeItem({ item, depth, onFileSelect, onDeleteFile, onCreateFile, selec
   )
 }
 
-function FileExplorer({ directory, onFileSelect, onCreateFile, onDeleteFile, selectedFile }: FileExplorerProps): JSX.Element {
+function FileExplorer({ directory, onFileSelect, onCreateFile, onDeleteFile, onRenameFile, selectedFile }: FileExplorerProps): JSX.Element {
   const [contextMenu, setContextMenu] = useState<{
     x: number
     y: number
@@ -276,6 +298,7 @@ function FileExplorer({ directory, onFileSelect, onCreateFile, onDeleteFile, sel
           onFileSelect={onFileSelect}
           onDeleteFile={onDeleteFile}
           onCreateFile={onCreateFile}
+          onRenameFile={onRenameFile}
           selectedFile={selectedFile}
           onContextMenu={handleContextMenu}
         />
@@ -290,6 +313,7 @@ function FileExplorer({ directory, onFileSelect, onCreateFile, onDeleteFile, sel
           onClose={handleCloseContextMenu}
           onCreateFile={onCreateFile}
           onDeleteFile={onDeleteFile}
+          onRenameFile={onRenameFile}
         />
       )}
     </div>

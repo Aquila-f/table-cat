@@ -174,6 +174,43 @@ function App(): JSX.Element {
     }
   }
 
+  const handleRenameFile = async (oldPath: string, newName: string): Promise<void> => {
+    try {
+      if (!window.app) {
+        return
+      }
+      
+      // Calculate new path - replace just the filename portion
+      const pathParts = oldPath.split('/')
+      pathParts[pathParts.length - 1] = newName
+      const newPath = pathParts.join('/')
+      
+      // Use moveVaultFile for renaming
+      await window.app.vault.moveVaultFile(oldPath, newPath)
+      
+      // Update any open tabs with the old path
+      const updatedTabs = tabs.map(tab => {
+        if (tab.filePath === oldPath) {
+          return {
+            ...tab,
+            filePath: newPath,
+            fileName: newName
+          }
+        }
+        return tab
+      })
+      setTabs(updatedTabs)
+      
+      // Reload directory to reflect changes
+      await loadVaultDirectory()
+      
+      await window.app.log.info('File renamed successfully', { oldPath, newPath })
+    } catch (error) {
+      console.error('Failed to rename file:', error)
+      await window.app?.log.error('Failed to rename file', error as Error, { oldPath, newName })
+    }
+  }
+
   const handleCloseTab = (tabId: string): void => {
     const updatedTabs = tabs.filter(tab => tab.id !== tabId)
     setTabs(updatedTabs)
@@ -230,6 +267,7 @@ function App(): JSX.Element {
             onFileSelect={handleFileSelect}
             onCreateFile={handleCreateFile}
             onDeleteFile={handleDeleteFile}
+            onRenameFile={handleRenameFile}
             selectedFile={tabs.find(tab => tab.id === activeTabId)?.filePath || null}
           />
         </div>
