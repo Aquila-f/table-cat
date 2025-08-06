@@ -1,0 +1,21 @@
+# dependencies
+/node_modules/
+
+# production
+/dist/
+/dist-electron/
+/release/
+
+# misc
+*.log
+.DS_Store
+Thumbs.db
+
+# editor directories and files
+.vscode/
+.idea/
+*.sublime*
+*.swp
+
+# TypeScript build info
+*.tsbuildinfo
